@@ -1,0 +1,38 @@
+# Local dependencies, generated UI and binaries
+/.cache/
+/out/
+/dist/
+node_modules/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.zip
+*.tgz
+*.lnk
+
+# Hardware snapshots, application data and captures
+/backups/
+/outputs/
+*.json
+*.csv
+*.aml
+*.log
+*.mp4
+*.png
+!/docs/preview.png
+*.env
+*.key
+*.pem
+*.pfx
+Appearance.txt
+read-error.txt
+sim-*.txt
+
+# Editor metadata
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.DS_Store

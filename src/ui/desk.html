@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="联想 Y7000P 双风扇独立控制与温度监测"><title>风衡 AirDesk</title>
+<style>/*SKIN*/</style></head>
+<body>
+<div class="frame">
+<header>
+<div class="row brand"><img class="logo" src="data:image/png;base64,/*MARK*/" alt="" width="36" height="36"><strong>风衡</strong><small>AirDesk</small></div>
+<nav aria-label="功能"><button data-i="home" id="home" aria-pressed="true">实时控制</button><button data-i="chart" id="edit" aria-pressed="false">温控曲线</button><button data-i="apps" id="apps">应用规则</button></nav>
+<div class="row utilities"><div id="power" class="row"></div><button id="theme" class="bare" title="切换至浅色" aria-label="切换至浅色" data-i="daily"></button><button id="hide" class="bare" title="隐藏到托盘" aria-label="隐藏到托盘" data-i="tray"></button><button class="bare" id="gear" aria-label="设置" title="设置" data-i="gear"></button></div>
+</header>
+<main>
+<div class="top">
+<div class="temps"><div class="stat"><span data-i="cpu">CPU</span><strong id="cpu">···</strong><svg class="spark" aria-hidden="true" viewBox="0 0 64 24"><path id="scpu"/></svg></div><div class="stat"><span data-i="gpu">GPU</span><strong id="gpu">···</strong><svg class="spark" aria-hidden="true" viewBox="0 0 64 24"><path id="sgpu"/></svg></div>
+<select id="mode" aria-label="联想散热模式" disabled><option value="0">读取模式中</option><option value="1">安静模式</option><option value="2">均衡模式</option><option value="3">性能模式</option><option value="255" disabled>自定义模式</option><option value="224" disabled>超能模式</option></select></div>
+<div class="actions"><button id="max" disabled data-i="wind">双扇强冷</button><button id="reset" disabled class="primary" data-i="reset">恢复自动</button></div>
+</div>
+<div id="alert" role="status" class="waiting"><span id="problem">正在连接联想控制接口，请留意管理员提示。</span><button hidden id="retry">重新连接</button></div>
+<section id="dash" aria-label="双风扇控制">
+<div class="scenes" role="group" aria-label="风扇场景模式">
+
+<button id="scene0" data-i="quiet" aria-pressed="false" disabled aria-label="办公静音模式" aria-describedby="estimate0"><span class="sceneName">办公静音</span><small id="estimate0">等待连接</small></button>
+<button id="scene1" data-i="daily" aria-pressed="false" disabled aria-label="日常模式" aria-describedby="estimate1"><span class="sceneName">日常</span><small id="estimate1">等待连接</small></button>
+<button id="scene2" data-i="gamepad" aria-pressed="false" disabled aria-label="游戏模式" aria-describedby="estimate2"><span class="sceneName">游戏</span><small id="estimate2">等待连接</small></button>
+</div>
+<div class="banks" id="fans"></div>
+<div class="between strip"><label class="linkrow"><input type="checkbox" id="linked">双扇联动</label><span id="ruleState"></span><span class="safe" data-i="shield"><span id="protect">接入后可调节转速</span></span></div>
+<section class="history" aria-label="最近一分钟的传感器记录"><div class="between"><div class="label"><h2 data-i="activity">实时趋势</h2><span class="minute">60 秒</span><div class="legend"><span id="l1">风扇 1</span><span id="l2">风扇 2</span></div></div><div class="tabset"><button id="speeds" aria-pressed="true">转速</button><button id="degrees" aria-pressed="false">温度</button></div></div>
+<canvas id="plot" role="img" aria-label="最近 60 秒转速曲线" tabindex="0" aria-describedby="chartKey"></canvas>
+<span id="chartKey" hidden>用左右箭头查看前后采样，按 Esc 关闭。</span>
+<div id="point" hidden role="status"><time></time><span></span><span></span></div></section>
+</section>
+<section hidden id="curves" class="curvebox" aria-label="自定义曲线">
+<div class="between"><div class="row"><h2>温控曲线</h2><div class="legend"><span>风扇 1</span><span>风扇 2</span></div></div><select id="template" aria-label="载入预设"></select></div>
+<p class="hint">取处理器温度和显卡温度加 10°C 两者中的较高值。节点间自动插值，目标转速随温度升高。</p>
+<canvas id="curveChart" role="img" aria-label="两台风扇的转速与温度关系"></canvas>
+<div class="grid" id="nodes"></div>
+<div class="between"><span id="draft" class="hint">仅在风衡运行时生效，不改写固件曲线。</span><div class="actions"><button id="store">保存曲线</button><button id="apply" class="primary" disabled>应用曲线</button></div></div>
+</section>
+</main>
+<footer><div class="row" id="stateRow"><span id="status">正在连接</span></div><span>Legion Y7000P IRX10　 /　 S9CN15WW</span></footer>
+</div>
+<dialog id="settings"><div class="between"><h2>设置与保护</h2><button class="bare close" aria-label="关闭设置" data-i="close"></button></div>
+<label class="linkrow"><input id="startup" type="checkbox">登录 Windows 后启动到托盘</label>
+<p>打开窗口后才申请管理员权限。启动时不下发转速，不自动套用上次的设置。</p><hr>
+<h3>场景调速</h3><p>办公静音优先降低轻载噪声，日常兼顾温度与噪声，游戏会提前提速。按钮显示当前温度下的预计转速，两个数字分别对应风扇 1 和 2。点击立即启用，联想性能模式保持不变。拖动滑块或恢复自动即可退出。</p><hr>
+<h3>控制边界</h3><p>接电且处于均衡模式时，拖动滑块并松开即可接管单台风扇。每格 100 转/分，强冷目标为 5100 转/分。切换联想模式也会改变系统性能策略。</p>
+<p>升温时自动提高转速下限。处理器达 85°C、显卡达 75°C、拔电、锁屏、模式变化或失联时，程序尝试交还自动控制。避免同时运行其他调速工具。</p>
+<hr><p>最小化后在托盘继续运行。关闭窗口会退出并释放接管。若退出后转速持续异常，请停止高负载并重启电脑。</p><p id="settingInfo" role="status"></p></dialog>
+<dialog id="rules"><div class="between"><h2>应用规则</h2><button class="bare close" aria-label="关闭规则" data-i="close"></button></div>
+<p>检测到同名进程时自动应用曲线，进程退出后恢复自动。只对本次会话启用，手动调速会取消规则。</p><hr>
+<div id="ruleList"></div>
+<div class="actions"><button id="game">选择程序文件</button><select id="preset" aria-label="程序使用的曲线"></select><button id="add">添加</button></div>
+<p class="hint" id="ruleInfo" role="status">同时运行时，优先使用排在前面的规则。</p><hr>
+<div class="actions"><button id="disarm">停用规则</button><button class="primary" id="arm">保存并启用</button></div></dialog>
+<div hidden role="status" id="feedback"></div>
+<script>
+/*SCRIPT*/
+</script></body></html>
